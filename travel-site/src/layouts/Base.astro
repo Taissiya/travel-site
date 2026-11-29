@@ -6,7 +6,8 @@ import { url } from '../lib';
 interface Props { title?: string; description?: string; image?: string; active?: string }
 const { title, description = SITE.tagline, image, active = '' } = Astro.props;
 const fullTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
-const navRubrics = Object.entries(RUBRICS);
+// const navRubrics = Object.entries(RUBRICS); // рубрики в меню скрыты
+const navRubrics: [string, string][] = [];
 ---
 <!doctype html>
 <html lang="ru">
