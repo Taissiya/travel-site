@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getPosts, slugify, url } from '../../lib';
+
+const posts = await getPosts();
+const byCountry = new Map<string, typeof posts>();
+for (const p of posts) {
+  byCountry.set(p.data.country, [...(byCountry.get(p.data.country) ?? []), p]);
+}
+const countries = [...byCountry.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ru'));
+---
+<Base title="Страны" active="countries">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Страны</h1>
+      <p>Где я уже побывала — {countries.length} {countries.length === 1 ? 'страна' : 'страны'}</p>
+    </div>
+    <div class="countries">
+      {countries.map(([name, list]) => (
+        <a class="country" href={url(`countries/${slugify(name)}`)}>
+          <Image src={list[0].data.cover} alt={name} width={600} />
+          <div><strong>{name}</strong><span>{list.length} материал(ов)</span></div>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

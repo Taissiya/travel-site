@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+---
+<Base title="Обо мне" active="about">
+  <div class="wrap">
+    <div class="page-head"><h1>Обо мне</h1></div>
+  </div>
+  <div class="prose" style="margin-top:24px">
+    <p>Привет! Меня зовут {SITE.author}. Здесь я пишу о местах, где побывала: маршруты, впечатления, полезные мелочи и, конечно, фотографии.</p>
+    <p>✏️ Этот текст можно поменять в файле <code>src/pages/about.astro</code>.</p>
+  </div>
+</Base>

@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { RUBRICS } from '../../site.config';
+import { getPosts, postSlug, formatDate, readingTime, slugify, url, type Post } from '../../lib';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: postSlug(post) }, props: { post, posts } }));
+}
+
+const { post, posts } = Astro.props as { post: Post; posts: Post[] };
+const { Content } = await render(post);
+const { title, description, cover, rubric, country, city, date } = post.data;
+const related = posts
+  .filter((p) => p !== post && (p.data.country === country || p.data.rubric === rubric))
+  .slice(0, 3);
+---
+<Base title={title} description={description} image={cover.src}>
+  <article>
+    <header class="article-cover">
+      <Image src={cover} alt={title} width={2000} loading="eager" />
+      <div class="overlay">
+        <div class="inner">
+          <a class="tag" href={url(`rubrics/${rubric}`)}>{RUBRICS[rubric]}</a>
+          <h1>{title}</h1>
+          <p class="lead">{description}</p>
+          <div class="meta">
+            <span>{city ? `${city}, ${country}` : country}</span>
+            <span class="dot"></span>
+            <time datetime={date.toISOString()}>{formatDate(date)}</time>
+            <span class="dot"></span>
+            <span>{readingTime(post.body)} мин чтения</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="prose"><Content /></div>
+
+    <div class="post-info">
+      <a href={url(`rubrics/${rubric}`)}>{RUBRICS[rubric]}</a>
+      <a href={url(`countries/${slugify(country)}`)}>{country}</a>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <div class="wrap">
+      <h2 class="section-title">Читайте также</h2>
+      <div class="grid">{related.map((p) => <Card post={p} />)}</div>
+    </div>
+  )}
+</Base>

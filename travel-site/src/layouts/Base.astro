@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+import { SITE, RUBRICS } from '../site.config';
+import { url } from '../lib';
+
+interface Props { title?: string; description?: string; image?: string; active?: string }
+const { title, description = SITE.tagline, image, active = '' } = Astro.props;
+const fullTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
+const navRubrics = Object.entries(RUBRICS);
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site ?? Astro.url).href} />}
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="wrap">
+        <a class="logo" href={url()}>{SITE.title}<span>.</span></a>
+        <nav class="nav">
+          {navRubrics.map(([key, name]) => (
+            <a href={url(`rubrics/${key}`)} class={active === key ? 'active' : ''}>{name}</a>
+          ))}
+          <a href={url('countries')} class={active === 'countries' ? 'active' : ''}>Страны</a>
+          <a href={url('about')} class={active === 'about' ? 'active' : ''}>Обо мне</a>
+        </nav>
+        <div class="social">
+          {SITE.instagram && <a href={SITE.instagram}>Instagram</a>}
+          {SITE.telegram && <a href={SITE.telegram}>Telegram</a>}
+        </div>
+      </div>
+    </header>
+
+    <main><slot /></main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div>
+          <div class="logo">{SITE.title}<span style="color:var(--accent)">.</span></div>
+          <p>{SITE.tagline}</p>
+        </div>
+        <nav>
+          <a href={url('countries')}>Страны</a>
+          <a href={url('about')}>Обо мне</a>
+          {SITE.instagram && <a href={SITE.instagram}>Instagram</a>}
+          {SITE.telegram && <a href={SITE.telegram}>Telegram</a>}
+        </nav>
+        <p>© {new Date().getFullYear()} {SITE.author}</p>
+      </div>
+    </footer>
+
+    <div class="lightbox" id="lightbox"><img alt="" /></div>
+    <script>
+      const box = document.getElementById('lightbox')!;
+      const big = box.querySelector('img')!;
+      document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
+        img.addEventListener('click', () => {
+          big.src = img.currentSrc || img.src;
+          big.alt = img.alt;
+          box.classList.add('open');
+        });
+      });
+      box.addEventListener('click', () => box.classList.remove('open'));
+      document.addEventListener('keydown', (e) => e.key === 'Escape' && box.classList.remove('open'));
+    </script>
+  </body>
+</html>

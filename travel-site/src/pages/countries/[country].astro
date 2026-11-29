@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { getPosts, slugify, url, type Post } from '../../lib';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const names = [...new Set(posts.map((p) => p.data.country))];
+  return names.map((name) => ({
+    params: { country: slugify(name) },
+    props: { name, list: posts.filter((p) => p.data.country === name) },
+  }));
+}
+
+const { name, list } = Astro.props as { name: string; list: Post[] };
+---
+<Base title={name} active="countries">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>{name}</h1>
+      <p><a href={url('countries')}>← Все страны</a></p>
+    </div>
+    <div class="grid">{list.map((p) => <Card post={p} />)}</div>
+  </div>
+</Base>

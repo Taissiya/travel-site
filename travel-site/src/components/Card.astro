@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import { RUBRICS } from '../site.config';
+import { postUrl, formatDate, type Post } from '../lib';
+
+interface Props { post: Post; wide?: boolean }
+const { post, wide = false } = Astro.props;
+const { title, description, cover, rubric, country, city, date } = post.data;
+---
+<a class:list={['card', { wide }]} href={postUrl(post)}>
+  <div class="img">
+    <Image src={cover} alt={title} width={wide ? 1000 : 640} />
+  </div>
+  <span class="tag">{RUBRICS[rubric]}</span>
+  <h3>{title}</h3>
+  <p>{description}</p>
+  <div class="meta">
+    <span>{city ? `${city}, ${country}` : country}</span>
+    <span class="dot"></span>
+    <time datetime={date.toISOString()}>{formatDate(date)}</time>
+  </div>
+</a>

@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { RUBRICS } from '../site.config';
+import { getPosts, postUrl, url } from '../lib';
+
+const posts = await getPosts();
+const hero = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== hero);
+---
+<Base>
+  <div class="wrap">
+    {hero && (
+      <a class="hero" href={postUrl(hero)}>
+        <Image src={hero.data.cover} alt={hero.data.title} width={1600} loading="eager" />
+        <div class="overlay">
+          <span class="tag">{RUBRICS[hero.data.rubric]}</span>
+          <h2>{hero.data.title}</h2>
+          <p>{hero.data.description}</p>
+        </div>
+      </a>
+    )}
+
+    <div class="chips">
+      <a class="active" href={url()}>Все</a>
+      {Object.entries(RUBRICS).map(([key, name]) => <a href={url(`rubrics/${key}`)}>{name}</a>)}
+    </div>
+
+    <h2 class="section-title">Свежее</h2>
+    {rest.length ? (
+      <div class="grid">
+        {rest.map((post, i) => <Card post={post} wide={i === 0 && (rest.length + 1) % 3 === 0} />)}
+      </div>
+    ) : (
+      <p class="empty">Скоро здесь появятся новые истории.</p>
+    )}
+  </div>
+</Base>

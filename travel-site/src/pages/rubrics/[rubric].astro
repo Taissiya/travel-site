@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { RUBRICS } from '../../site.config';
+import { getPosts, url, type Post } from '../../lib';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return Object.keys(RUBRICS).map((rubric) => ({
+    params: { rubric },
+    props: { list: posts.filter((p) => p.data.rubric === rubric) },
+  }));
+}
+
+const { rubric } = Astro.params;
+const { list } = Astro.props as { list: Post[] };
+---
+<Base title={RUBRICS[rubric!]} active={rubric}>
+  <div class="wrap">
+    <div class="page-head">
+      <h1>{RUBRICS[rubric!]}</h1>
+      <p>{list.length} {list.length === 1 ? 'материал' : 'материалов'}</p>
+    </div>
+    <div class="chips">
+      <a href={url()}>Все</a>
+      {Object.entries(RUBRICS).map(([key, name]) => (
+        <a href={url(`rubrics/${key}`)} class={key === rubric ? 'active' : ''}>{name}</a>
+      ))}
+    </div>
+    {list.length ? (
+      <div class="grid">{list.map((p) => <Card post={p} />)}</div>
+    ) : (
+      <p class="empty">В этой рубрике пока пусто.</p>
+    )}
+  </div>
+</Base>
